@@ -17,6 +17,7 @@ class DeviceInfo:
     is_tcl: bool
     is_sony: bool
     vendor_display: str
+    is_haier: bool = False
 
     @property
     def screen_resolution(self) -> str:
@@ -72,11 +73,14 @@ class DeviceDetector:
         # Identify Vendor
         lower_all = f"{manufacturer} {brand} {model}".lower()
         is_xiaomi = any(k in lower_all for k in ["xiaomi", "mitv", "redmi", "mi "])
+        is_haier = any(k in lower_all for k in ["haier", "candy"])
         is_tcl = "tcl" in lower_all
         is_sony = any(k in lower_all for k in ["sony", "bravia"])
 
         if is_xiaomi:
             vendor_display = "Xiaomi"
+        elif is_haier:
+            vendor_display = "Haier"
         elif is_tcl:
             vendor_display = "TCL"
         elif is_sony:
@@ -99,7 +103,8 @@ class DeviceDetector:
             is_xiaomi=is_xiaomi,
             is_tcl=is_tcl,
             is_sony=is_sony,
-            vendor_display=vendor_display
+            vendor_display=vendor_display,
+            is_haier=is_haier
         )
 
     @classmethod
@@ -119,6 +124,7 @@ class DeviceDetector:
                 is_xiaomi=False,
                 is_tcl=False,
                 is_sony=False,
-                vendor_display="Android TV"
+                vendor_display="Android TV",
+                is_haier=False
             )
         return info

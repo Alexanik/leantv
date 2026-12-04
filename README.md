@@ -12,8 +12,8 @@
 
 > [!IMPORTANT]
 > **⚠️ Внимание: Совместимость и тестирование / Compatibility Note**  
-> Проект LeanTV и лаунчер LeanHome разрабатывались и **тестировались исключительно на телевизорах Xiaomi (линейки Mi TV 4S, 4A, PatchWall)** на базе Android TV.  
-> *This project has been specifically tested and validated exclusively on Xiaomi Android TVs (Mi TV / PatchWall).*
+> Проект LeanTV и лаунчер LeanHome разрабатывались и тестировались на телевизорах **Xiaomi (Mi TV 4S, 4A, PatchWall)**, а также включают базу пакетов и защиту системных компонентов для **Haier (Android TV / Google TV)** (включая платы CVTE / Candy).  
+> *This project has been tested on Xiaomi Android TVs (Mi TV / PatchWall) and includes bloatware definitions and critical system protections for Haier (Android TV / Google TV).*
 
 ---
 
@@ -38,7 +38,7 @@
 * **Глубокий анализ RAM:** чтение физической памяти ядра Linux (`/proc/meminfo`) и вывод ТОП процессов-потребителей оперативной памяти.
 * **Рекомендуемая очистка в 1 клик:**
   * Создание контрольного снимка экрана ДО.
-  * Удаление рекламы, рекомендаций и телеметрии вендора (Xiaomi PatchWall, Mi Analytics, Mi Legal, промо-каналы).
+  * Удаление рекламы, рекомендаций и телеметрии вендора (Xiaomi PatchWall, Mi Analytics, Mi Legal, Haier evoSmart, Haier TV+, Anoki ACR, промо-каналы).
   * Отключение тяжелых сервисов Google (Google Katniss, постоянный микрофон, Google Play Music/Books/Movies, синхронизации).
   * Отзыв опасных разрешений фоновой записи звука и геолокации.
   * Установка и назначение лаунчера LeanHome по умолчанию с отключением тяжелых стоковых оболочек.
@@ -114,7 +114,7 @@ leantv/
 │   ├── lean.spec                 # Спецификация сборщика PyInstaller
 │   ├── core/
 │   │   ├── adb_client.py         # Кроссплатформенная обертка над ADB
-│   │   ├── database.py           # База знаний пакетов (Xiaomi, Google, Streaming)
+│   │   ├── database.py           # База знаний пакетов (Xiaomi, Haier, Google, Streaming)
 │   │   ├── debloater.py          # Логика деинсталляции и отзыва прав
 │   │   ├── device_detector.py    # Определение модели и ОС телевизора
 │   │   ├── i18n.py               # Модуль локализации (RU / EN)

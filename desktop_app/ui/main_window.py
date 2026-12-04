@@ -324,7 +324,7 @@ class MainWindow:
             ("🗑️ Удалить выбранные приложения и мусор (pm uninstall -k --user 0)", self.opt_debloat),
             ("🔒 Отозвать опасные разрешения фоновой прослушки микрофона и геолокации", self.opt_revoke_perms),
             ("🚀 Установить наш ультра-минималистичный лаунчер (minimal_launcher.apk)", self.opt_install_launcher),
-            ("🛑 Отключить стандартный тяжелый рекламный лаунчер Google/Xiaomi", self.opt_disable_stock),
+            ("🛑 Отключить стандартный тяжелый рекламный лаунчер (Google/Xiaomi/Haier)", self.opt_disable_stock),
             ("📸 Сохранить снимок экрана ТВ «ПОСЛЕ» оптимизации", self.opt_after_screen),
         ]
 

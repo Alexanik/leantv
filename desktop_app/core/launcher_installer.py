@@ -88,10 +88,14 @@ class LauncherInstaller:
                 status_callback("Назначение LeanHome лаунчером по умолчанию...")
             # Set LeanHome as default home activity so it handles Home button
             adb.shell("cmd package set-home-activity com.minimal.tvlauncher/.MainActivity")
-            # Disable stock Google TV launcher so Home button exclusively opens LeanHome and frees 80-120 MB RAM
+            # Disable stock Android TV / Google TV launchers so Home button exclusively opens LeanHome and frees 80-120 MB RAM
             adb.shell("pm disable-user --user 0 com.google.android.tvlauncher")
+            adb.shell("pm disable-user --user 0 com.google.android.apps.tv.launcherx")
             # Disable PatchWall (ad-heavy Xiaomi home) if present
             adb.shell("pm disable-user --user 0 com.mitv.tvhome.atv")
+            # Disable Haier / Candy content launchers if present
+            adb.shell("pm disable-user --user 0 com.haier.launcher.haiermatrix")
+            adb.shell("pm disable-user --user 0 ru.haier.evo")
             # Disable Projectivy if present
             adb.shell("pm disable-user --user 0 com.spocky.projengmenu")
 

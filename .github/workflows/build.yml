@@ -128,6 +128,6 @@ jobs:
             - **`lean-linux.zip`** — Автономный бинарник для Linux (x86_64).
             - **`lean_home.apk`** — Автономный APK лаунчера LeanHome для установки на телевизор.
 
-            > ⚠️ **Примечание / Note:** Разработано и протестировано на телевизорах Xiaomi Android TV (Mi TV / PatchWall).
+            > ⚠️ **Примечание / Note:** Разработано и протестировано на телевизорах Xiaomi Android TV (Mi TV / PatchWall). Добавлена поддержка деблоатинга Haier Android TV / Google TV.
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

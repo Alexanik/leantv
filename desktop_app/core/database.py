@@ -10,7 +10,7 @@ class PackageMeta:
     description_ru: str
     recommended_action: str # "REMOVE", "DISABLE", "KEEP"
     risk_level: str        # "SAFE", "CAUTION", "CRITICAL"
-    vendor: str            # "xiaomi", "google", "tcl", "sony", "generic"
+    vendor: str            # "xiaomi", "haier", "google", "tcl", "sony", "generic"
     title_en: Optional[str] = None
     description_en: Optional[str] = None
 
@@ -29,7 +29,7 @@ class PackageMeta:
         return self.description_ru
 
 CATEGORIES = {
-    "vendor_bloat": "Реклама и аналитика ТВ (Xiaomi / TCL / Sony)",
+    "vendor_bloat": "Реклама и аналитика ТВ (Xiaomi / Haier / TCL / Sony)",
     "google_bloat": "Службы Google (Ассистент, реклама, телеметрия)",
     "streaming": "Предустановленные медиа-приложения",
     "other": "Прочие сторонние приложения",
@@ -40,7 +40,7 @@ def get_category_title(cat: str) -> str:
     from .i18n import get_lang
     if get_lang() == "en":
         categories_en = {
-            "vendor_bloat": "Vendor Ads & Telemetry (Xiaomi / TCL / Sony)",
+            "vendor_bloat": "Vendor Ads & Telemetry (Xiaomi / Haier / TCL / Sony)",
             "google_bloat": "Google Services (Assistant, telemetry, bloat)",
             "streaming": "Preinstalled Media & Streaming Apps",
             "other": "Other Third-Party Applications",
@@ -259,6 +259,249 @@ DATABASE: Dict[str, PackageMeta] = {
         risk_level="SAFE",
         vendor="xiaomi"
     ),
+    # --- Haier / CVTE / MediaTek Bloatware ---
+    "com.haier.apps": PackageMeta(
+        package_name="com.haier.apps",
+        title_ru="Haier Apps (Витрина приложений)",
+        title_en="Haier Apps Promo",
+        category="vendor_bloat",
+        description_ru="Фирменный каталог и промо-витрина партнерских приложений Haier (Кинопоиск и др.).",
+        description_en="Haier promotional app store and partner shortcuts.",
+        recommended_action="REMOVE",
+        risk_level="SAFE",
+        vendor="haier"
+    ),
+    "com.haier.apps.evoSmart": PackageMeta(
+        package_name="com.haier.apps.evoSmart",
+        title_ru="Haier evoSmart",
+        title_en="Haier evoSmart",
+        category="vendor_bloat",
+        description_ru="Портал смарт-сервисов и предустановленных приложений Haier.",
+        description_en="Haier evoSmart portal and promotional services.",
+        recommended_action="REMOVE",
+        risk_level="SAFE",
+        vendor="haier"
+    ),
+    "ru.haier.evo": PackageMeta(
+        package_name="ru.haier.evo",
+        title_ru="Haier evo",
+        title_en="Haier evo",
+        category="vendor_bloat",
+        description_ru="Региональное приложение Haier evo (умный дом, промо-контент, может перехватывать кнопку Домой).",
+        description_en="Haier evo regional smart portal and promo hub.",
+        recommended_action="REMOVE",
+        risk_level="SAFE",
+        vendor="haier"
+    ),
+    "com.haier.launcher.haiermatrix": PackageMeta(
+        package_name="com.haier.launcher.haiermatrix",
+        title_ru="Haier TV+ / Matrix",
+        title_en="Haier TV+ / Matrix",
+        category="vendor_bloat",
+        description_ru="Контентная витрина Zeasn / Haier с рекомендациями (не системный рабочий стол). Потребляет память в фоне.",
+        description_en="Zeasn/Haier content launcher and recommendation hub.",
+        recommended_action="REMOVE",
+        risk_level="SAFE",
+        vendor="haier"
+    ),
+    "com.haier.tvhousekeeper": PackageMeta(
+        package_name="com.haier.tvhousekeeper",
+        title_ru="Haier TV Housekeeper",
+        title_en="Haier TV Housekeeper",
+        category="vendor_bloat",
+        description_ru="Фирменный «очиститель» и оптимизатор Haier, который сам висит в фоне и расходует ОЗУ.",
+        description_en="Preinstalled Haier TV cleaner utility running in background.",
+        recommended_action="REMOVE",
+        risk_level="SAFE",
+        vendor="haier"
+    ),
+    "com.haierubic.usmartdevice": PackageMeta(
+        package_name="com.haierubic.usmartdevice",
+        title_ru="Haier Smart Device",
+        title_en="Haier Smart Device",
+        category="vendor_bloat",
+        description_ru="Фоновый сервис экосистемы умного дома Haier.",
+        description_en="Haier smart-device background integration service.",
+        recommended_action="REMOVE",
+        risk_level="SAFE",
+        vendor="haier"
+    ),
+    "com.haier.yudee.tv": PackageMeta(
+        package_name="com.haier.yudee.tv",
+        title_ru="Haier Share Service",
+        title_en="Haier Share Service",
+        category="vendor_bloat",
+        description_ru="Фоновый сервис обмена файлами и трансляции Haier.",
+        description_en="Haier background media sharing service.",
+        recommended_action="REMOVE",
+        risk_level="SAFE",
+        vendor="haier"
+    ),
+    "com.haier.sharetv.webview": PackageMeta(
+        package_name="com.haier.sharetv.webview",
+        title_ru="Haier ShareTV WebView",
+        title_en="Haier ShareTV WebView",
+        category="vendor_bloat",
+        description_ru="Веб-компонент сервиса трансляции ShareTV от Haier.",
+        description_en="WebView module used by Haier share service.",
+        recommended_action="REMOVE",
+        risk_level="SAFE",
+        vendor="haier"
+    ),
+    "com.haier.oemtabprovider": PackageMeta(
+        package_name="com.haier.oemtabprovider",
+        title_ru="Haier Вкладка на главном экране",
+        title_en="Haier OEM Tab Provider",
+        category="vendor_bloat",
+        description_ru="Добавляет рекламную вкладку «Haier» на главный экран Google TV.",
+        description_en="Adds the promotional Haier tab to Google TV home screen.",
+        recommended_action="REMOVE",
+        risk_level="SAFE",
+        vendor="haier"
+    ),
+    "com.haier.emanual": PackageMeta(
+        package_name="com.haier.emanual",
+        title_ru="Haier Электронная инструкция",
+        title_en="Haier E-Manual",
+        category="vendor_bloat",
+        description_ru="Встроенное руководство пользователя телевизора Haier.",
+        description_en="Preinstalled Haier TV electronic manual.",
+        recommended_action="REMOVE",
+        risk_level="SAFE",
+        vendor="haier"
+    ),
+    "com.haier.emanual9603": PackageMeta(
+        package_name="com.haier.emanual9603",
+        title_ru="Haier Электронная инструкция (9603)",
+        title_en="Haier E-Manual (9603)",
+        category="vendor_bloat",
+        description_ru="Встроенное руководство пользователя для моделей Haier на платформе MT9603.",
+        description_en="Preinstalled Haier TV electronic manual (MT9603).",
+        recommended_action="REMOVE",
+        risk_level="SAFE",
+        vendor="haier"
+    ),
+    "com.haier.uhome.uplustv.seasia": PackageMeta(
+        package_name="com.haier.uhome.uplustv.seasia",
+        title_ru="Haier uHome / Smart TV",
+        title_en="Haier uHome / Smart TV",
+        category="vendor_bloat",
+        description_ru="Сервис интеграции умного дома Haier uHome.",
+        description_en="Haier uHome smart home integration app.",
+        recommended_action="REMOVE",
+        risk_level="SAFE",
+        vendor="haier"
+    ),
+    "com.haier.overseastv.bluetoothspeaker": PackageMeta(
+        package_name="com.haier.overseastv.bluetoothspeaker",
+        title_ru="Haier TV Bluetooth Speaker",
+        title_en="Haier TV Bluetooth Speaker",
+        category="vendor_bloat",
+        description_ru="Сервис использования телевизора в качестве Bluetooth-колонки.",
+        description_en="Background service allowing TV to act as a Bluetooth speaker.",
+        recommended_action="REMOVE",
+        risk_level="SAFE",
+        vendor="haier"
+    ),
+    "com.cvte.haier.tv.appmanager": PackageMeta(
+        package_name="com.cvte.haier.tv.appmanager",
+        title_ru="CVTE Haier App Manager",
+        title_en="CVTE Haier App Manager",
+        category="vendor_bloat",
+        description_ru="Системный диспетчер CVTE/Haier, который может автоматически восстанавливать рекламные приложения после перезагрузки.",
+        description_en="CVTE/Haier boot receiver managing and re-enabling vendor apps.",
+        recommended_action="REMOVE",
+        risk_level="SAFE",
+        vendor="haier"
+    ),
+    "android.autoinstalls.config.haier.hanyang": PackageMeta(
+        package_name="android.autoinstalls.config.haier.hanyang",
+        title_ru="Haier Автоустановка партнеров",
+        title_en="Haier Partner Auto-Install",
+        category="vendor_bloat",
+        description_ru="Конфигурация фоновой автоустановки партнерских приложений Haier.",
+        description_en="Haier partner auto-install configuration stub.",
+        recommended_action="REMOVE",
+        risk_level="SAFE",
+        vendor="haier"
+    ),
+    "it.hon.service": PackageMeta(
+        package_name="it.hon.service",
+        title_ru="Haier hOn IoT Сервис",
+        title_en="Haier hOn IoT Service",
+        category="vendor_bloat",
+        description_ru="Фоновая служба экосистемы умного дома Haier / Candy hOn.",
+        description_en="Haier / Candy hOn smart home background service.",
+        recommended_action="REMOVE",
+        risk_level="SAFE",
+        vendor="haier"
+    ),
+    "it.hon.onboarding": PackageMeta(
+        package_name="it.hon.onboarding",
+        title_ru="Haier hOn Настройка",
+        title_en="Haier hOn Onboarding",
+        category="vendor_bloat",
+        description_ru="Мастер подключения умного дома Haier hOn.",
+        description_en="Haier hOn smart home onboarding wizard.",
+        recommended_action="REMOVE",
+        risk_level="SAFE",
+        vendor="haier"
+    ),
+    "tv.anoki.acr.controller": PackageMeta(
+        package_name="tv.anoki.acr.controller",
+        title_ru="Anoki ACR (Телеметрия экрана)",
+        title_en="Anoki ACR Telemetry",
+        category="vendor_bloat",
+        description_ru="Служба автоматического распознавания контента на экране (ACR) и сбора статистики просмотров.",
+        description_en="Automatic Content Recognition (ACR) background tracker.",
+        recommended_action="REMOVE",
+        risk_level="SAFE",
+        vendor="haier"
+    ),
+    "com.cltv.fast": PackageMeta(
+        package_name="com.cltv.fast",
+        title_ru="CLTV FAST Каналы",
+        title_en="CLTV FAST Channels",
+        category="vendor_bloat",
+        description_ru="Витрина бесплатных рекламных онлайн-каналов на ТВ Haier.",
+        description_en="Preinstalled ad-supported FAST streaming channels.",
+        recommended_action="REMOVE",
+        risk_level="SAFE",
+        vendor="haier"
+    ),
+    "com.mediatek.android.leanbacklauncher.partnercustomizer": PackageMeta(
+        package_name="com.mediatek.android.leanbacklauncher.partnercustomizer",
+        title_ru="MediaTek Partner Customizer",
+        title_en="MediaTek Partner Customizer",
+        category="vendor_bloat",
+        description_ru="Автоустановщик партнерских приложений и рекламных блоков MediaTek.",
+        description_en="MediaTek partner auto-installer and home screen customizer.",
+        recommended_action="REMOVE",
+        risk_level="SAFE",
+        vendor="haier"
+    ),
+    "com.mediatek.tv.launcher.partner": PackageMeta(
+        package_name="com.mediatek.tv.launcher.partner",
+        title_ru="MediaTek Partner Rows",
+        title_en="MediaTek Partner Rows",
+        category="vendor_bloat",
+        description_ru="Партнерские рекламные ряды на главном экране MediaTek.",
+        description_en="Partner recommendation rows on stock launcher.",
+        recommended_action="REMOVE",
+        risk_level="SAFE",
+        vendor="haier"
+    ),
+    "com.mediatek.tv.retaildemo": PackageMeta(
+        package_name="com.mediatek.tv.retaildemo",
+        title_ru="MediaTek Витринный Демо-режим",
+        title_en="MediaTek Retail Demo",
+        category="vendor_bloat",
+        description_ru="Демо-ролик для витрин магазинов на платформе MediaTek.",
+        description_en="Store floor retail demo mode for MediaTek TVs.",
+        recommended_action="REMOVE",
+        risk_level="SAFE",
+        vendor="haier"
+    ),
     "com.google.android.katniss": PackageMeta(
         package_name="com.google.android.katniss",
         title_ru="Google Ассистент (Katniss)",
@@ -355,6 +598,39 @@ DATABASE: Dict[str, PackageMeta] = {
         description_ru="Тяжелый официальный рабочий стол с рекламой (тратит 80-120 МБ ОЗУ). Отключается для освобождения памяти и передачи кнопки Домой лаунчеру LeanHome.",
         description_en="Stock launcher consuming 100+ MB RAM.",
         recommended_action="DISABLE",
+        risk_level="SAFE",
+        vendor="google"
+    ),
+    "com.google.android.apps.tv.launcherx": PackageMeta(
+        package_name="com.google.android.apps.tv.launcherx",
+        title_ru="Стоковый Google TV Launcher (LauncherX)",
+        title_en="Stock Google TV Launcher (LauncherX)",
+        category="google_bloat",
+        description_ru="Тяжелый рабочий стол Google TV 12/14 с рекламой и рекомендациями. Отключается для освобождения ОЗУ и работы LeanHome.",
+        description_en="Stock Google TV Home interface consuming 100+ MB RAM.",
+        recommended_action="DISABLE",
+        risk_level="SAFE",
+        vendor="google"
+    ),
+    "com.google.android.apps.tv.dreamx": PackageMeta(
+        package_name="com.google.android.apps.tv.dreamx",
+        title_ru="Google TV Ambient Заставка",
+        title_en="Google TV Ambient Screensaver",
+        category="google_bloat",
+        description_ru="Фоновая заставка Google TV с загрузкой изображений из сети.",
+        description_en="Google TV Ambient mode screensaver.",
+        recommended_action="REMOVE",
+        risk_level="SAFE",
+        vendor="google"
+    ),
+    "com.google.android.partnersetup": PackageMeta(
+        package_name="com.google.android.partnersetup",
+        title_ru="Google Partner Setup",
+        title_en="Google Partner Setup",
+        category="google_bloat",
+        description_ru="Служба партнерской настройки и предустановки софта Google.",
+        description_en="Google partner setup and app provisioning helper.",
+        recommended_action="REMOVE",
         risk_level="SAFE",
         vendor="google"
     ),
@@ -677,6 +953,160 @@ DATABASE: Dict[str, PackageMeta] = {
         risk_level="CRITICAL",
         vendor="generic"
     ),
+    "com.haier.appmanager.dispatcher": PackageMeta(
+        package_name="com.haier.appmanager.dispatcher",
+        title_ru="Haier Диспетчер кнопок пульта",
+        title_en="Haier Remote Hotkey Dispatcher",
+        category="safe_system",
+        description_ru="КРИТИЧЕСКИ ВАЖНО: Обрабатывает горячие клавиши пульта ДУ Haier. Удаление сломает кнопки пульта!",
+        description_en="Handles Haier remote hotkeys and global key events.",
+        recommended_action="KEEP",
+        risk_level="CRITICAL",
+        vendor="haier"
+    ),
+    "com.haier.tv.hmagicboard": PackageMeta(
+        package_name="com.haier.tv.hmagicboard",
+        title_ru="Haier MagicBoard (Клавиши и звук)",
+        title_en="Haier MagicBoard",
+        category="safe_system",
+        description_ru="КРИТИЧЕСКИ ВАЖНО: Отвечает за глобальные кнопки пульта и настройки звука/экрана на ТВ Haier.",
+        description_en="Global key receiver and sound/display settings on Haier TVs.",
+        recommended_action="KEEP",
+        risk_level="CRITICAL",
+        vendor="haier"
+    ),
+    "com.haier.hkcfac": PackageMeta(
+        package_name="com.haier.hkcfac",
+        title_ru="Haier Обработчик пульта (HKCFAC)",
+        title_en="Haier Remote Key Handler (HKCFAC)",
+        category="safe_system",
+        description_ru="КРИТИЧЕСКИ ВАЖНО: Системный обработчик клавиш пульта на ТВ Haier.",
+        description_en="System global key receiver for Haier remote.",
+        recommended_action="KEEP",
+        risk_level="CRITICAL",
+        vendor="haier"
+    ),
+    "com.cvte.tv.hkcfac": PackageMeta(
+        package_name="com.cvte.tv.hkcfac",
+        title_ru="CVTE Обработчик пульта и сервиса",
+        title_en="CVTE Remote & Factory Handler",
+        category="safe_system",
+        description_ru="КРИТИЧЕСКИ ВАЖНО: Обработчик клавиш пульта на платах CVTE (Haier). Не удалять и не запускать!",
+        description_en="Global key receiver on CVTE/Haier boards. Do not disable or launch.",
+        recommended_action="KEEP",
+        risk_level="CRITICAL",
+        vendor="haier"
+    ),
+    "com.haier.bt_pair_tips": PackageMeta(
+        package_name="com.haier.bt_pair_tips",
+        title_ru="Haier Сопряжение Bluetooth-пульта",
+        title_en="Haier Bluetooth Remote Pairing",
+        category="safe_system",
+        description_ru="КРИТИЧЕСКИ ВАЖНО: Необходимо для подключения и сопряжения Bluetooth-пульта ДУ Haier.",
+        description_en="Required for Bluetooth voice remote pairing on Haier TVs.",
+        recommended_action="KEEP",
+        risk_level="CRITICAL",
+        vendor="haier"
+    ),
+    "com.mediatek.autopair": PackageMeta(
+        package_name="com.mediatek.autopair",
+        title_ru="MediaTek Автосопряжение пульта",
+        title_en="MediaTek Remote Auto-Pair",
+        category="safe_system",
+        description_ru="КРИТИЧЕСКИ ВАЖНО: Отвечает за автоматическое сопряжение Bluetooth-пульта.",
+        description_en="Bluetooth remote auto-pairing service.",
+        recommended_action="KEEP",
+        risk_level="CRITICAL",
+        vendor="generic"
+    ),
+    "com.telink.lt.ota": PackageMeta(
+        package_name="com.telink.lt.ota",
+        title_ru="Обновление BLE-пульта (Telink)",
+        title_en="Telink BLE Remote Firmware",
+        category="safe_system",
+        description_ru="КРИТИЧЕСКИ ВАЖНО: Служба прошивки и работы Bluetooth LE пульта ДУ.",
+        description_en="Telink BLE remote firmware update service.",
+        recommended_action="KEEP",
+        risk_level="CRITICAL",
+        vendor="generic"
+    ),
+    "com.cltv.mal": PackageMeta(
+        package_name="com.cltv.mal",
+        title_ru="MediaTek / CLTV Middleware",
+        title_en="MediaTek / CLTV Middleware",
+        category="safe_system",
+        description_ru="КРИТИЧЕСКИ ВАЖНО: Системная прослойка ТВ-модуля. Отключение приводит к циклической перезагрузке (bootloop)!",
+        description_en="Core TV middleware service. Disabling causes bootloops.",
+        recommended_action="KEEP",
+        risk_level="CRITICAL",
+        vendor="haier"
+    ),
+    "com.mediatek.wwtv.tvcenter": PackageMeta(
+        package_name="com.mediatek.wwtv.tvcenter",
+        title_ru="Live TV и входы (MediaTek)",
+        title_en="Live TV & Inputs (MediaTek)",
+        category="safe_system",
+        description_ru="КРИТИЧЕСКИ ВАЖНО: Приложение ТВ-тюнера и переключения входов HDMI/AV.",
+        description_en="Live TV tuner and HDMI/AV input switcher.",
+        recommended_action="KEEP",
+        risk_level="CRITICAL",
+        vendor="generic"
+    ),
+    "com.mediatek.tv.oneworld.tvcenter": PackageMeta(
+        package_name="com.mediatek.tv.oneworld.tvcenter",
+        title_ru="Live TV и входы (OneWorld)",
+        title_en="Live TV & Inputs (OneWorld)",
+        category="safe_system",
+        description_ru="КРИТИЧЕСКИ ВАЖНО: Приложение ТВ-тюнера и переключения входов HDMI на Google TV.",
+        description_en="Live TV tuner and HDMI input switcher on Google TV.",
+        recommended_action="KEEP",
+        risk_level="CRITICAL",
+        vendor="generic"
+    ),
+    "com.mediatek.tv.service": PackageMeta(
+        package_name="com.mediatek.tv.service",
+        title_ru="MediaTek TV Service",
+        title_en="MediaTek TV Service",
+        category="safe_system",
+        description_ru="КРИТИЧЕСКИ ВАЖНО: Фоновая служба управления аппаратным ТВ-модулем MediaTek.",
+        description_en="Core MediaTek TV hardware service.",
+        recommended_action="KEEP",
+        risk_level="CRITICAL",
+        vendor="generic"
+    ),
+    "com.cvte.tv.at": PackageMeta(
+        package_name="com.cvte.tv.at",
+        title_ru="CVTE Сервисный модуль (AT)",
+        title_en="CVTE Factory Service (AT)",
+        category="safe_system",
+        description_ru="КРИТИЧЕСКИ ВАЖНО: Заводской модуль платы CVTE. Не удалять и не запускать!",
+        description_en="CVTE board factory module. Do not disable or launch.",
+        recommended_action="KEEP",
+        risk_level="CRITICAL",
+        vendor="haier"
+    ),
+    "com.cvte.tv.fac.menu": PackageMeta(
+        package_name="com.cvte.tv.fac.menu",
+        title_ru="CVTE Заводское меню",
+        title_en="CVTE Factory Menu",
+        category="safe_system",
+        description_ru="КРИТИЧЕСКИ ВАЖНО: Заводское сервисное меню платы CVTE. Не удалять и не запускать!",
+        description_en="CVTE factory menu. Do not disable or launch.",
+        recommended_action="KEEP",
+        risk_level="CRITICAL",
+        vendor="haier"
+    ),
+    "com.cvte.tv.fac.aging": PackageMeta(
+        package_name="com.cvte.tv.fac.aging",
+        title_ru="CVTE Заводской тест (Aging)",
+        title_en="CVTE Factory Aging",
+        category="safe_system",
+        description_ru="КРИТИЧЕСКИ ВАЖНО: Заводской модуль платы CVTE. Не удалять и не запускать!",
+        description_en="CVTE factory aging module. Do not disable or launch.",
+        recommended_action="KEEP",
+        risk_level="CRITICAL",
+        vendor="haier"
+    ),
     "com.android.tv.settings": PackageMeta(
         package_name="com.android.tv.settings",
         title_ru="Настройки Android TV",
@@ -753,6 +1183,18 @@ def get_package_info(pkg_name: str) -> PackageMeta:
             recommended_action="KEEP",
             risk_level="CAUTION",
             vendor="xiaomi"
+        )
+    elif any(k in lower for k in ["haier", "cvte"]):
+        return PackageMeta(
+            package_name=pkg_name,
+            title_ru=friendly_title,
+            title_en=friendly_title,
+            category="vendor_bloat",
+            description_ru="Компонент Haier / CVTE",
+            description_en="Haier / CVTE Component",
+            recommended_action="KEEP",
+            risk_level="CAUTION",
+            vendor="haier"
         )
     elif "google" in lower:
         return PackageMeta(
