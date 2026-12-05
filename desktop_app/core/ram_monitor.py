@@ -37,8 +37,10 @@ class RAMSnapshot:
 class RAMMonitor:
     @staticmethod
     def get_snapshot(adb: ADBClient) -> Optional[RAMSnapshot]:
-        # 1. Fetch physical memory stats from /proc/meminfo (standard Linux kernel metric)
-        total_mb, free_mb, used_mb, used_percent = RAMMonitor._read_proc_meminfo(adb)
+        memory = RAMMonitor._read_proc_meminfo(adb)
+        if memory is None:
+            return None
+        total_mb, free_mb, used_mb, used_percent = memory
 
         # 2. Parse top processes specifically from the "Total PSS by process:" section in dumpsys
         code, out = adb.shell("dumpsys meminfo")
@@ -74,7 +76,7 @@ class RAMMonitor:
         )
 
     @staticmethod
-    def _read_proc_meminfo(adb: ADBClient) -> Tuple[float, float, float, float]:
+    def _read_proc_meminfo(adb: ADBClient) -> Optional[Tuple[float, float, float, float]]:
         code, out = adb.shell("cat /proc/meminfo")
         if code == 0 and out:
             mem = {}
@@ -89,17 +91,19 @@ class RAMMonitor:
                         pass
 
             tot_kb = mem.get("MemTotal", 0.0)
-            free_kb = mem.get("MemFree", 0.0)
-            cached_kb = mem.get("Cached", 0.0)
-            buffers_kb = mem.get("Buffers", 0.0)
+            available_kb = mem.get("MemAvailable")
+            if available_kb is None:
+                free_kb = mem.get("MemFree", 0.0)
+                cached_kb = mem.get("Cached", 0.0)
+                buffers_kb = mem.get("Buffers", 0.0)
+                available_kb = free_kb + cached_kb + buffers_kb
 
             if tot_kb > 0:
                 tot_mb = tot_kb / 1024.0
-                avail_mb = (free_kb + cached_kb + buffers_kb) / 1024.0
+                avail_mb = available_kb / 1024.0
                 avail_mb = min(tot_mb, max(0.0, avail_mb))
                 used_mb = max(0.0, tot_mb - avail_mb)
                 pct = (used_mb / tot_mb * 100.0)
                 return tot_mb, avail_mb, used_mb, pct
 
-        # Fallback default estimate
-        return 908.0, 300.0, 608.0, 67.0
+        return None

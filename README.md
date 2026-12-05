@@ -12,8 +12,14 @@
 
 > [!IMPORTANT]
 > **⚠️ Внимание: Совместимость и тестирование / Compatibility Note**  
-> Проект LeanTV и лаунчер LeanHome разрабатывались и тестировались на телевизорах **Xiaomi (Mi TV 4S, 4A, PatchWall)**, а также включают базу пакетов и защиту системных компонентов для **Haier (Android TV / Google TV)** (включая платы CVTE / Candy).  
-> *This project has been tested on Xiaomi Android TVs (Mi TV / PatchWall) and includes bloatware definitions and critical system protections for Haier (Android TV / Google TV).*
+> Проект LeanTV и лаунчер LeanHome разрабатывались и тестировались на телевизорах **Xiaomi (Mi TV 4S, 4A, PatchWall)**, а база пакетов также содержит точечные записи для **Haier, Hisense, Skyworth/Coocaa, TCL, Sony и Philips (Android TV / Google TV)**. Записи Hisense и Skyworth/Coocaa основаны на конкретных семействах устройств и прошивках; package ID и назначение сервисов зависят от модели, региона и версии ПО.
+> *This project has been tested on Xiaomi Android TVs (Mi TV / PatchWall) and includes targeted package definitions for Haier, Hisense, Skyworth/Coocaa, TCL, Sony, and Philips (Android TV / Google TV). Hisense and Skyworth/Coocaa entries are based on specific device families and firmware; package IDs and service roles vary by model, region, and software version.*
+
+Для Skyworth/Coocaa также включены отдельные записи **Coocaa OS**. Это не означает полную совместимость LeanHome с Coocaa OS: прошивка может жёстко привязывать кнопку «Домой» и загрузку к штатному лаунчеру. `com.tianci.movieplatform` и `com.skyworth.officehomepage` защищены от удаления и отключения. Новые рекомендации Skyworth/Coocaa используют `DISABLE` вместо удаления; неоднозначные службы оставлены на `KEEP`.
+
+*Selected Coocaa OS package definitions are also included. Full LeanHome compatibility with Coocaa OS is not established: firmware may bind the Home key and boot sequence to the stock launcher. Both stock home packages above are protected from removal and disabling. New Skyworth/Coocaa recommendations use `DISABLE`; uncertain services remain `KEEP`.*
+
+Источники записей Skyworth/Coocaa: модельные профили cleanyourtv [SW-22HK-NF](https://github.com/Gathin23/cleanyourtv/blob/main/examples/skyworth-sw-22hk-nf/debloat.txt), [SW-22SA](https://github.com/Gathin23/cleanyourtv/blob/main/examples/skyworth-sw-22sa/debloat.txt), [SWTV-22AE Android 11](https://github.com/Gathin23/cleanyourtv/blob/main/examples/skyworth-swtv-22ae-fhd-android11/debloat.txt), [K3 Pro 90P3D Max](https://github.com/Gathin23/cleanyourtv/blob/main/examples/coocaa-k3-pro-90p3d-max/debloat.txt), [P9](https://github.com/Gathin23/cleanyourtv/blob/main/examples/coocaa-p9-projector/debloat.txt) и [7T861_A23](https://github.com/Gathin23/cleanyourtv/blob/main/examples/skyworth-7t861-a23/debloat.txt). Это сведения по конкретным устройствам из внешнего проекта, а не результаты испытаний LeanTV на этих моделях.
 
 ---
 
@@ -38,7 +44,7 @@
 * **Глубокий анализ RAM:** чтение физической памяти ядра Linux (`/proc/meminfo`) и вывод ТОП процессов-потребителей оперативной памяти.
 * **Рекомендуемая очистка в 1 клик:**
   * Создание контрольного снимка экрана ДО.
-  * Удаление рекламы, рекомендаций и телеметрии вендора (Xiaomi PatchWall, Mi Analytics, Mi Legal, Haier evoSmart, Haier TV+, Anoki ACR, промо-каналы).
+  * Удаление рекламы, рекомендаций и телеметрии вендора (Xiaomi PatchWall, Mi Analytics, Mi Legal, Haier evoSmart, Haier TV+, Hisense ACR / VIDAA, Skyworth/Coocaa рекомендации и ACR, TCL Hot Apps, Sony Smart Help, Anoki ACR, промо-каналы).
   * Отключение тяжелых сервисов Google (Google Katniss, постоянный микрофон, Google Play Music/Books/Movies, синхронизации).
   * Отзыв опасных разрешений фоновой записи звука и геолокации.
   * Установка и назначение лаунчера LeanHome по умолчанию с отключением тяжелых стоковых оболочек.
@@ -114,7 +120,7 @@ leantv/
 │   ├── lean.spec                 # Спецификация сборщика PyInstaller
 │   ├── core/
 │   │   ├── adb_client.py         # Кроссплатформенная обертка над ADB
-│   │   ├── database.py           # База знаний пакетов (Xiaomi, Haier, Google, Streaming)
+│   │   ├── database.py           # База знаний пакетов (Xiaomi, Haier, Hisense, Skyworth/Coocaa, TCL, Sony, Philips, Google)
 │   │   ├── debloater.py          # Логика деинсталляции и отзыва прав
 │   │   ├── device_detector.py    # Определение модели и ОС телевизора
 │   │   ├── i18n.py               # Модуль локализации (RU / EN)

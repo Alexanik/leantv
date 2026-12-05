@@ -10,7 +10,7 @@ class PackageMeta:
     description_ru: str
     recommended_action: str # "REMOVE", "DISABLE", "KEEP"
     risk_level: str        # "SAFE", "CAUTION", "CRITICAL"
-    vendor: str            # "xiaomi", "haier", "google", "tcl", "sony", "generic"
+    vendor: str            # "xiaomi", "haier", "hisense", "skyworth", "coocaa", "tcl", "sony", "philips", "google", "generic"
     title_en: Optional[str] = None
     description_en: Optional[str] = None
 
@@ -29,7 +29,7 @@ class PackageMeta:
         return self.description_ru
 
 CATEGORIES = {
-    "vendor_bloat": "Реклама и аналитика ТВ (Xiaomi / Haier / TCL / Sony)",
+    "vendor_bloat": "Реклама и аналитика ТВ (Xiaomi / Haier / Hisense / Skyworth / Coocaa / TCL / Sony / Philips)",
     "google_bloat": "Службы Google (Ассистент, реклама, телеметрия)",
     "streaming": "Предустановленные медиа-приложения",
     "other": "Прочие сторонние приложения",
@@ -40,7 +40,7 @@ def get_category_title(cat: str) -> str:
     from .i18n import get_lang
     if get_lang() == "en":
         categories_en = {
-            "vendor_bloat": "Vendor Ads & Telemetry (Xiaomi / Haier / TCL / Sony)",
+            "vendor_bloat": "Vendor Ads & Telemetry (Xiaomi / Haier / Hisense / Skyworth / Coocaa / TCL / Sony / Philips)",
             "google_bloat": "Google Services (Assistant, telemetry, bloat)",
             "streaming": "Preinstalled Media & Streaming Apps",
             "other": "Other Third-Party Applications",
@@ -96,14 +96,14 @@ DATABASE: Dict[str, PackageMeta] = {
     ),
     "fusion.android.tv.demo": PackageMeta(
         package_name="fusion.android.tv.demo",
-        title_ru="Витринный Демо-режим",
+        title_ru="Витринный демо-режим ТВ",
         title_en="Retail Demo Mode",
         category="vendor_bloat",
-        description_ru="Рекламный демо-ролик для магазинов электроники. Бесполезен дома.",
-        description_en="Store floor video loop demo.",
+        description_ru="Витринный демо-пакет, встречается на телевизорах разных производителей. Отключайте только на домашнем ТВ.",
+        description_en="Retail demo package found on TVs from multiple manufacturers. Disable only on a home TV.",
         recommended_action="REMOVE",
-        risk_level="SAFE",
-        vendor="xiaomi"
+        risk_level="CAUTION",
+        vendor="generic"
     ),
     "com.xiaomi.android.tvsetup.partnercustomizer": PackageMeta(
         package_name="com.xiaomi.android.tvsetup.partnercustomizer",
@@ -501,6 +501,494 @@ DATABASE: Dict[str, PackageMeta] = {
         recommended_action="REMOVE",
         risk_level="SAFE",
         vendor="haier"
+    ),
+    # --- Hisense Android TV / Google TV (model-dependent packages) ---
+    "com.hisense.storemode": PackageMeta(
+        package_name="com.hisense.storemode",
+        title_ru="Hisense Режим магазина",
+        title_en="Hisense Store Mode",
+        category="vendor_bloat",
+        description_ru="Демонстрационный режим магазина, встречается на отдельных прошивках Hisense. Удаляйте только на домашнем ТВ.",
+        description_en="Retail demo mode found on some Hisense firmware. Remove only on a home TV.",
+        recommended_action="REMOVE",
+        risk_level="CAUTION",
+        vendor="hisense"
+    ),
+    "com.hisense.fte": PackageMeta(
+        package_name="com.hisense.fte",
+        title_ru="Hisense Первоначальная настройка",
+        title_en="Hisense First-Time Experience",
+        category="vendor_bloat",
+        description_ru="Мастер первого запуска Hisense; нужен при первоначальной настройке или после сброса к заводским параметрам.",
+        description_en="Hisense first-time setup wizard; needed during initial setup or after a factory reset.",
+        recommended_action="REMOVE",
+        risk_level="CAUTION",
+        vendor="hisense"
+    ),
+    "com.vt.tv.evservice": PackageMeta(
+        package_name="com.vt.tv.evservice",
+        title_ru="Hisense ACR и сбор статистики просмотра",
+        title_en="Hisense ACR and Viewing Analytics",
+        category="vendor_bloat",
+        description_ru="Служба автоматического распознавания контента (ACR), подтверждена на отдельных Hisense Google TV.",
+        description_en="Automatic content recognition service reported on selected Hisense Google TV models.",
+        recommended_action="REMOVE",
+        risk_level="SAFE",
+        vendor="hisense"
+    ),
+    "net.vidaatv.hisense.android.tv": PackageMeta(
+        package_name="net.vidaatv.hisense.android.tv",
+        title_ru="VIDAA Channels Plus",
+        title_en="VIDAA Channels Plus",
+        category="vendor_bloat",
+        description_ru="Предустановленные бесплатные интернет-каналы VIDAA; наличие зависит от модели и региона.",
+        description_en="Preloaded VIDAA FAST channels; availability depends on model and region.",
+        recommended_action="REMOVE",
+        risk_level="SAFE",
+        vendor="hisense"
+    ),
+    "com.vidaa.oemtabcontentprovider": PackageMeta(
+        package_name="com.vidaa.oemtabcontentprovider",
+        title_ru="VIDAA Контент вкладки",
+        title_en="VIDAA Tab Content Provider",
+        category="vendor_bloat",
+        description_ru="Поставщик контента для вкладки VIDAA на отдельных телевизорах Hisense.",
+        description_en="Provides content for the VIDAA tab on selected Hisense TVs.",
+        recommended_action="REMOVE",
+        risk_level="CAUTION",
+        vendor="hisense"
+    ),
+    "com.vt.tv.tvcenter": PackageMeta(
+        package_name="com.vt.tv.tvcenter",
+        title_ru="Hisense Live TV и тюнер",
+        title_en="Hisense Live TV and Tuner",
+        category="safe_system",
+        description_ru="КРИТИЧЕСКИ ВАЖНО: приложение Live TV для встроенного тюнера. Не отключать.",
+        description_en="CRITICAL: Live TV app for the built-in tuner. Do not disable.",
+        recommended_action="KEEP",
+        risk_level="CRITICAL",
+        vendor="hisense"
+    ),
+    "com.vt.tv.input": PackageMeta(
+        package_name="com.vt.tv.input",
+        title_ru="Hisense Меню входов",
+        title_en="Hisense Input Selector",
+        category="safe_system",
+        description_ru="КРИТИЧЕСКИ ВАЖНО: меню переключения источников ТВ. Не отключать.",
+        description_en="CRITICAL: TV source and input selector. Do not disable.",
+        recommended_action="KEEP",
+        risk_level="CRITICAL",
+        vendor="hisense"
+    ),
+    "com.vt.source.external": PackageMeta(
+        package_name="com.vt.source.external",
+        title_ru="Hisense Внешние входы HDMI",
+        title_en="Hisense External Inputs",
+        category="safe_system",
+        description_ru="КРИТИЧЕСКИ ВАЖНО: системный компонент внешних источников, включая HDMI. Не отключать.",
+        description_en="CRITICAL: system component for external sources, including HDMI. Do not disable.",
+        recommended_action="KEEP",
+        risk_level="CRITICAL",
+        vendor="hisense"
+    ),
+    "com.vt.source.tuner": PackageMeta(
+        package_name="com.vt.source.tuner",
+        title_ru="Hisense ТВ-тюнер",
+        title_en="Hisense TV Tuner Input",
+        category="safe_system",
+        description_ru="КРИТИЧЕСКИ ВАЖНО: системный вход встроенного ТВ-тюнера. Не отключать.",
+        description_en="CRITICAL: system input for the built-in TV tuner. Do not disable.",
+        recommended_action="KEEP",
+        risk_level="CRITICAL",
+        vendor="hisense"
+    ),
+    "com.vt.tvservice": PackageMeta(
+        package_name="com.vt.tvservice",
+        title_ru="Hisense Системная ТВ-служба",
+        title_en="Hisense TV Service",
+        category="safe_system",
+        description_ru="КРИТИЧЕСКИ ВАЖНО: базовая служба платформы Hisense TV. Не отключать.",
+        description_en="CRITICAL: core Hisense TV platform service. Do not disable.",
+        recommended_action="KEEP",
+        risk_level="CRITICAL",
+        vendor="hisense"
+    ),
+    "com.vt.avmiddleware": PackageMeta(
+        package_name="com.vt.avmiddleware",
+        title_ru="Hisense Аудио-видео middleware",
+        title_en="Hisense Audio/Video Middleware",
+        category="safe_system",
+        description_ru="КРИТИЧЕСКИ ВАЖНО: системная аудио-видео прослойка. Не отключать.",
+        description_en="CRITICAL: system audio/video middleware. Do not disable.",
+        recommended_action="KEEP",
+        risk_level="CRITICAL",
+        vendor="hisense"
+    ),
+    "com.vt.tvplayer": PackageMeta(
+        package_name="com.vt.tvplayer",
+        title_ru="Hisense ТВ-плеер",
+        title_en="Hisense TV Player",
+        category="safe_system",
+        description_ru="КРИТИЧЕСКИ ВАЖНО: компонент воспроизведения Live TV. Не отключать.",
+        description_en="CRITICAL: Live TV playback component. Do not disable.",
+        recommended_action="KEEP",
+        risk_level="CRITICAL",
+        vendor="hisense"
+    ),
+    "com.vt.tv.smartservice": PackageMeta(
+        package_name="com.vt.tv.smartservice",
+        title_ru="Hisense Smart TV Service",
+        title_en="Hisense Smart TV Service",
+        category="safe_system",
+        description_ru="КРИТИЧЕСКИ ВАЖНО: системная служба Smart TV. Не отключать.",
+        description_en="CRITICAL: Hisense Smart TV system service. Do not disable.",
+        recommended_action="KEEP",
+        risk_level="CRITICAL",
+        vendor="hisense"
+    ),
+    "com.mediatek.dtv.tvinput.framework.server": PackageMeta(
+        package_name="com.mediatek.dtv.tvinput.framework.server",
+        title_ru="MediaTek TV Input Framework",
+        title_en="MediaTek TV Input Framework",
+        category="safe_system",
+        description_ru="КРИТИЧЕСКИ ВАЖНО: инфраструктура TV Input для HDMI, AV и ТВ-тюнера на Hisense MediaTek.",
+        description_en="CRITICAL: TV Input framework for HDMI, AV and tuner on Hisense MediaTek TVs.",
+        recommended_action="KEEP",
+        risk_level="CRITICAL",
+        vendor="hisense"
+    ),
+    "com.mediatek.android.tv.globalkeyoverlay": PackageMeta(
+        package_name="com.mediatek.android.tv.globalkeyoverlay",
+        title_ru="MediaTek Обработчик клавиш пульта",
+        title_en="MediaTek Global Remote Key Handler",
+        category="safe_system",
+        description_ru="КРИТИЧЕСКИ ВАЖНО: обработчик глобальных клавиш пульта на Hisense MediaTek.",
+        description_en="CRITICAL: global remote key handler on Hisense MediaTek TVs.",
+        recommended_action="KEEP",
+        risk_level="CRITICAL",
+        vendor="hisense"
+    ),
+    # --- Skyworth / Coocaa Android TV, Google TV, and Coocaa OS ---
+    "com.smartdevice.recommendation": PackageMeta(
+        package_name="com.smartdevice.recommendation",
+        title_ru="Skyworth / Coocaa Рекомендации",
+        title_en="Skyworth / Coocaa Recommendations",
+        category="vendor_bloat",
+        description_ru="Поставщик рекомендательных рядов и аналитики на отдельных прошивках Skyworth/Coocaa.",
+        description_en="Recommendation-row provider and analytics on selected Skyworth/Coocaa firmware.",
+        recommended_action="DISABLE",
+        risk_level="CAUTION",
+        vendor="skyworth"
+    ),
+    "com.smartdevice.leanbacklauncher.customizer": PackageMeta(
+        package_name="com.smartdevice.leanbacklauncher.customizer",
+        title_ru="Skyworth Настройщик главного экрана",
+        title_en="Skyworth Home Screen Customizer",
+        category="vendor_bloat",
+        description_ru="Добавляет партнерские и рекламные ряды в штатный Google TV Launcher на некоторых моделях.",
+        description_en="Adds partner and promotional rows to stock Google TV Launcher on selected models.",
+        recommended_action="DISABLE",
+        risk_level="CAUTION",
+        vendor="skyworth"
+    ),
+    "com.smartdevice.epopplayer": PackageMeta(
+        package_name="com.smartdevice.epopplayer",
+        title_ru="Skyworth ePop Demo",
+        title_en="Skyworth ePop Demo",
+        category="vendor_bloat",
+        description_ru="Проигрыватель витринного контента ePop на отдельных Skyworth Android TV / Google TV.",
+        description_en="Retail ePop content player on selected Skyworth Android TV / Google TV models.",
+        recommended_action="DISABLE",
+        risk_level="CAUTION",
+        vendor="skyworth"
+    ),
+    "com.coocaa.demonow.lightining": PackageMeta(
+        package_name="com.coocaa.demonow.lightining",
+        title_ru="Coocaa Demo Now",
+        title_en="Coocaa Demo Now",
+        category="vendor_bloat",
+        description_ru="Витринное демо Coocaa, на отдельных прошивках автоматически запускается с главного экрана.",
+        description_en="Coocaa retail demo that may auto-start from the home screen on selected firmware.",
+        recommended_action="DISABLE",
+        risk_level="CAUTION",
+        vendor="coocaa"
+    ),
+    "com.smartdevice.recordactivation": PackageMeta(
+        package_name="com.smartdevice.recordactivation",
+        title_ru="Skyworth Активация и телеметрия",
+        title_en="Skyworth Activation Telemetry",
+        category="vendor_bloat",
+        description_ru="Запись активации устройства; может содержать загрузочные и сетевые обработчики.",
+        description_en="Records device activation and may include boot and network receivers.",
+        recommended_action="DISABLE",
+        risk_level="CAUTION",
+        vendor="skyworth"
+    ),
+    "com.tianci.ad": PackageMeta(
+        package_name="com.tianci.ad",
+        title_ru="Coocaa Рекламный SDK",
+        title_en="Coocaa Advertising SDK",
+        category="vendor_bloat",
+        description_ru="Рекламный SDK Coocaa, формирует рекламу при загрузке, выключении и показе заставки на отдельных Coocaa OS.",
+        description_en="Coocaa ad SDK serving boot, shutdown, and screensaver ads on selected Coocaa OS models.",
+        recommended_action="DISABLE",
+        risk_level="CAUTION",
+        vendor="coocaa"
+    ),
+    "com.skyworth.aisense": PackageMeta(
+        package_name="com.skyworth.aisense",
+        title_ru="Skyworth ACR",
+        title_en="Skyworth ACR",
+        category="vendor_bloat",
+        description_ru="Распознавание контента (ACR), используемое для персонализации и рекламных показов на Coocaa OS.",
+        description_en="Automatic content recognition used for personalization and ads on Coocaa OS.",
+        recommended_action="DISABLE",
+        risk_level="CAUTION",
+        vendor="skyworth"
+    ),
+    "com.coocaa.sysreport": PackageMeta(
+        package_name="com.coocaa.sysreport",
+        title_ru="Coocaa Отчёты и телеметрия",
+        title_en="Coocaa System Reporting",
+        category="vendor_bloat",
+        description_ru="Служба системной отчётности Coocaa на отдельных телевизорах с Coocaa OS.",
+        description_en="Coocaa system reporting service on selected Coocaa OS televisions.",
+        recommended_action="DISABLE",
+        risk_level="CAUTION",
+        vendor="coocaa"
+    ),
+    "com.tianci.push": PackageMeta(
+        package_name="com.tianci.push",
+        title_ru="Coocaa Push и промо-уведомления",
+        title_en="Coocaa Push and Promotions",
+        category="vendor_bloat",
+        description_ru="Канал push-уведомлений Coocaa, может удалённо запускать приложения и показывать промо.",
+        description_en="Coocaa push channel that can remotely launch apps and display promotions.",
+        recommended_action="DISABLE",
+        risk_level="CAUTION",
+        vendor="coocaa"
+    ),
+    "com.tianci.autoinstaller": PackageMeta(
+        package_name="com.tianci.autoinstaller",
+        title_ru="Coocaa Тихая установка приложений",
+        title_en="Coocaa Silent App Installer",
+        category="vendor_bloat",
+        description_ru="Служба удалённой установки приложений на отдельных Coocaa OS; отключение может повлиять на обновление предустановок.",
+        description_en="Remote app installer on selected Coocaa OS models; disabling may affect preload updates.",
+        recommended_action="KEEP",
+        risk_level="CAUTION",
+        vendor="coocaa"
+    ),
+    "com.smartdevice.aftersale": PackageMeta(
+        package_name="com.smartdevice.aftersale",
+        title_ru="Skyworth Сервис послепродажной поддержки",
+        title_en="Skyworth After-Sales Service",
+        category="vendor_bloat",
+        description_ru="Служба с обработчиками загрузки и сети; на некоторых прошивках может устанавливать APK. Рекомендуется сохранить до проверки конкретной модели.",
+        description_en="Boot and network service that may install APKs on some firmware. Keep until the specific model is validated.",
+        recommended_action="KEEP",
+        risk_level="CAUTION",
+        vendor="skyworth"
+    ),
+    "com.smartdevice.dailymanage": PackageMeta(
+        package_name="com.smartdevice.dailymanage",
+        title_ru="Skyworth TV Guard / Daily Manage",
+        title_en="Skyworth TV Guard / Daily Manage",
+        category="vendor_bloat",
+        description_ru="Фоновый сервис управления Skyworth с неясным назначением на части прошивок; не отключать без проверки модели.",
+        description_en="Skyworth background management service with unclear purpose on some firmware; do not disable without model-specific validation.",
+        recommended_action="KEEP",
+        risk_level="CAUTION",
+        vendor="skyworth"
+    ),
+    "com.smartdevice.dtv.icast": PackageMeta(
+        package_name="com.smartdevice.dtv.icast",
+        title_ru="Skyworth Miracast / DLNA",
+        title_en="Skyworth Miracast / DLNA",
+        category="safe_system",
+        description_ru="Приёмник трансляции экрана Miracast/DLNA; оставьте включённым, если используете трансляцию.",
+        description_en="Miracast/DLNA receiver; keep enabled if you use screen casting.",
+        recommended_action="KEEP",
+        risk_level="CAUTION",
+        vendor="skyworth"
+    ),
+    "com.smartdevice.myapp": PackageMeta(
+        package_name="com.smartdevice.myapp",
+        title_ru="Skyworth Daily Key",
+        title_en="Skyworth Daily Key",
+        category="safe_system",
+        description_ru="Предустановленный Daily Key / менеджер приложений; назначение зависит от прошивки. Сохраните до проверки конкретной модели.",
+        description_en="Preinstalled Daily Key / app manager; its role depends on firmware. Keep until the specific model is validated.",
+        recommended_action="KEEP",
+        risk_level="CAUTION",
+        vendor="skyworth"
+    ),
+    "com.tianci.movieplatform": PackageMeta(
+        package_name="com.tianci.movieplatform",
+        title_ru="Coocaa Home / Movie Platform",
+        title_en="Coocaa Home / Movie Platform",
+        category="safe_system",
+        description_ru="КРИТИЧЕСКИ ВАЖНО: на отдельных Coocaa OS отключение приводит к зависанию на логотипе загрузки.",
+        description_en="CRITICAL: disabling this package causes a boot-logo hang on selected Coocaa OS devices.",
+        recommended_action="KEEP",
+        risk_level="CRITICAL",
+        vendor="coocaa"
+    ),
+    "com.skyworth.officehomepage": PackageMeta(
+        package_name="com.skyworth.officehomepage",
+        title_ru="Skyworth Office Homepage",
+        title_en="Skyworth Office Homepage",
+        category="safe_system",
+        description_ru="КРИТИЧЕСКИ ВАЖНО: на отдельных Coocaa OS отключение может оставить ТВ на логотипе загрузки.",
+        description_en="CRITICAL: disabling this package may leave selected Coocaa OS TVs stuck at the boot logo.",
+        recommended_action="KEEP",
+        risk_level="CRITICAL",
+        vendor="skyworth"
+    ),
+    # --- TCL Android TV ---
+    "android.autoinstalls.config.TCL.PAI": PackageMeta(
+        package_name="android.autoinstalls.config.TCL.PAI",
+        title_ru="TCL Автоустановка партнёров",
+        title_en="TCL Partner Auto-Install",
+        category="vendor_bloat",
+        description_ru="Конфигурация автоустановки OEM-приложений при первом запуске или после сброса ТВ.",
+        description_en="Configuration for installing OEM apps during first setup or after a factory reset.",
+        recommended_action="REMOVE",
+        risk_level="SAFE",
+        vendor="tcl"
+    ),
+    "com.tcl.android.launcher.hotapp": PackageMeta(
+        package_name="com.tcl.android.launcher.hotapp",
+        title_ru="TCL Hot Apps",
+        title_en="TCL Hot Apps",
+        category="vendor_bloat",
+        description_ru="Рекламная витрина приложений TCL с доступом в интернет. Не является самим лаунчером.",
+        description_en="TCL promotional app shelf with network access. It is separate from the launcher.",
+        recommended_action="REMOVE",
+        risk_level="SAFE",
+        vendor="tcl"
+    ),
+    "com.tcl.android.launcher.a_overlay": PackageMeta(
+        package_name="com.tcl.android.launcher.a_overlay",
+        title_ru="TCL Рекламный overlay",
+        title_en="TCL Promotional Overlay",
+        category="vendor_bloat",
+        description_ru="Региональный overlay с рекламной или партнёрской иконкой на рабочем столе TCL.",
+        description_en="Regional launcher overlay for a promotional or partner shortcut.",
+        recommended_action="REMOVE",
+        risk_level="SAFE",
+        vendor="tcl"
+    ),
+    "com.tcl.logger.a_overlay": PackageMeta(
+        package_name="com.tcl.logger.a_overlay",
+        title_ru="TCL Logger overlay",
+        title_en="TCL Logger Overlay",
+        category="vendor_bloat",
+        description_ru="Необязательный overlay TCL, добавляющий служебную или партнёрскую иконку.",
+        description_en="Optional TCL overlay adding a service or partner shortcut.",
+        recommended_action="REMOVE",
+        risk_level="SAFE",
+        vendor="tcl"
+    ),
+    "com.tcl.kidsmode": PackageMeta(
+        package_name="com.tcl.kidsmode",
+        title_ru="TCL Детский режим",
+        title_en="TCL Kids Mode",
+        category="vendor_bloat",
+        description_ru="Необязательный режим родительского контроля TCL. Удаляйте только если он не используется.",
+        description_en="Optional TCL parental-control mode. Remove only if it is not used.",
+        recommended_action="REMOVE",
+        risk_level="CAUTION",
+        vendor="tcl"
+    ),
+    "com.tcl.token": PackageMeta(
+        package_name="com.tcl.token",
+        title_ru="TCL Token",
+        title_en="TCL Token",
+        category="vendor_bloat",
+        description_ru="Региональный служебный компонент TCL, не нужный для обычного просмотра ТВ.",
+        description_en="Regional TCL utility not required for ordinary TV playback.",
+        recommended_action="REMOVE",
+        risk_level="CAUTION",
+        vendor="tcl"
+    ),
+    "com.tcl.android.launcher": PackageMeta(
+        package_name="com.tcl.android.launcher",
+        title_ru="Стоковый TCL Launcher",
+        title_en="Stock TCL Launcher",
+        category="safe_system",
+        description_ru="КРИТИЧЕСКИ ВАЖНО: штатный рабочий стол TCL. Отключайте только после установки и проверки LeanHome.",
+        description_en="CRITICAL: TCL stock home screen. Disable only after LeanHome is installed and tested.",
+        recommended_action="KEEP",
+        risk_level="CRITICAL",
+        vendor="tcl"
+    ),
+    "com.tcl.fota.system": PackageMeta(
+        package_name="com.tcl.fota.system",
+        title_ru="TCL Обновление системы",
+        title_en="TCL System Update",
+        category="safe_system",
+        description_ru="КРИТИЧЕСКИ ВАЖНО: служба обновлений TCL. Не отключать, если нужны OTA-обновления и исправления безопасности.",
+        description_en="CRITICAL: TCL system update service. Keep enabled for OTA updates and security fixes.",
+        recommended_action="KEEP",
+        risk_level="CRITICAL",
+        vendor="tcl"
+    ),
+    # --- Sony Android TV / BRAVIA ---
+    "com.sony.dtv.livingfit": PackageMeta(
+        package_name="com.sony.dtv.livingfit",
+        title_ru="Sony LivingFit",
+        title_en="Sony LivingFit",
+        category="vendor_bloat",
+        description_ru="Необязательное приложение Sony для режима фотографий и экранного контента.",
+        description_en="Optional Sony app for photo and on-screen content modes.",
+        recommended_action="REMOVE",
+        risk_level="SAFE",
+        vendor="sony"
+    ),
+    "com.sony.dtv.smarthelp": PackageMeta(
+        package_name="com.sony.dtv.smarthelp",
+        title_ru="Sony Smart Help",
+        title_en="Sony Smart Help",
+        category="vendor_bloat",
+        description_ru="Справочная документация Sony для телевизора. Не влияет на воспроизведение и входы.",
+        description_en="Sony TV help documentation. Does not provide playback or input functionality.",
+        recommended_action="REMOVE",
+        risk_level="SAFE",
+        vendor="sony"
+    ),
+    "com.sony.dtv.calibrationmonitor": PackageMeta(
+        package_name="com.sony.dtv.calibrationmonitor",
+        title_ru="Sony CalMAN Calibration Monitor",
+        title_en="Sony CalMAN Calibration Monitor",
+        category="vendor_bloat",
+        description_ru="Сервис калибровки изображения Sony. Не нужен в обычном домашнем использовании.",
+        description_en="Sony display calibration utility. Not needed for ordinary home use.",
+        recommended_action="REMOVE",
+        risk_level="CAUTION",
+        vendor="sony"
+    ),
+    "com.apple.atve.androidtv.appletv": PackageMeta(
+        package_name="com.apple.atve.androidtv.appletv",
+        title_ru="Apple TV для Android TV",
+        title_en="Apple TV for Android TV",
+        category="vendor_bloat",
+        description_ru="Предустановленный клиент Apple TV, встречается в том числе на Philips Android TV. Можно удалить, если сервис не используется.",
+        description_en="Preinstalled Apple TV client found on Philips Android TV and other devices. Remove if unused.",
+        recommended_action="REMOVE",
+        risk_level="SAFE",
+        vendor="philips"
+    ),
+    "com.sony.dtv.tvx": PackageMeta(
+        package_name="com.sony.dtv.tvx",
+        title_ru="Sony TVX: входы и HDMI",
+        title_en="Sony TVX: Inputs and HDMI",
+        category="safe_system",
+        description_ru="КРИТИЧЕСКИ ВАЖНО: управляет настройками входов Sony BRAVIA. Отключение может сломать HDMI.",
+        description_en="CRITICAL: handles Sony BRAVIA input settings. Disabling may break HDMI.",
+        recommended_action="KEEP",
+        risk_level="CRITICAL",
+        vendor="sony"
     ),
     "com.google.android.katniss": PackageMeta(
         package_name="com.google.android.katniss",
@@ -1195,6 +1683,19 @@ def get_package_info(pkg_name: str) -> PackageMeta:
             recommended_action="KEEP",
             risk_level="CAUTION",
             vendor="haier"
+        )
+    elif any(k in lower for k in ["skyworth", "smartdevice", "coocaa", "tianci"]):
+        vendor = "coocaa" if any(k in lower for k in ["coocaa", "tianci"]) else "skyworth"
+        return PackageMeta(
+            package_name=pkg_name,
+            title_ru=friendly_title,
+            title_en=friendly_title,
+            category="vendor_bloat",
+            description_ru="Компонент Skyworth / Coocaa; назначение зависит от модели и прошивки.",
+            description_en="Skyworth / Coocaa component; its role depends on model and firmware.",
+            recommended_action="KEEP",
+            risk_level="CAUTION",
+            vendor=vendor
         )
     elif "google" in lower:
         return PackageMeta(

@@ -35,6 +35,11 @@ jobs:
         with:
           python-version: '3.10'
 
+      - name: Sync LeanHome APK
+        run: |
+          cp tv_launcher_source/lean_home.apk desktop_app/resources/lean_home.apk
+        shell: bash
+
       - name: Install PyInstaller
         run: |
           python -m pip install --upgrade pip
@@ -100,9 +105,8 @@ jobs:
           path: release_assets/
 
       - name: Copy Launcher APK
-        run: |
-          cp desktop_app/resources/lean_home.apk release_assets/lean_home.apk
-          ls -la release_assets/
+        run: cp tv_launcher_source/lean_home.apk release_assets/lean_home.apk
+        shell: bash
 
       - name: Publish Release to GitHub
         uses: softprops/action-gh-release@v2

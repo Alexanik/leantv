@@ -1,5 +1,6 @@
 import os
 import sys
+import subprocess
 import threading
 import time
 from datetime import datetime
@@ -38,9 +39,12 @@ class MainWindow:
         self.before_screenshot_path: Optional[str] = None
         self.after_screenshot_path: Optional[str] = None
         self.removed_history: List[str] = []
+        self._ui_queue = []
+        self._ui_queue_lock = threading.Lock()
 
         self._setup_styles()
         self._build_ui()
+        self.root.after(50, self._drain_ui_queue)
 
         # Auto-check devices on start
         self.root.after(300, self._auto_check_connection)
@@ -433,6 +437,26 @@ class MainWindow:
     # =========================================================================
 
     def _log(self, message: str):
+        self._call_on_ui_thread(self._append_log, message)
+
+    def _call_on_ui_thread(self, callback, *args):
+        with self._ui_queue_lock:
+            self._ui_queue.append((callback, args))
+
+    def _drain_ui_queue(self):
+        with self._ui_queue_lock:
+            callbacks = self._ui_queue
+            self._ui_queue = []
+
+        try:
+            self.root.after(50, self._drain_ui_queue)
+        except tk.TclError:
+            return
+
+        for callback, args in callbacks:
+            callback(*args)
+
+    def _append_log(self, message: str):
         self.txt_log.insert("end", f"[{datetime.now().strftime('%H:%M:%S')}] {message}\n")
         self.txt_log.see("end")
 
@@ -459,7 +483,7 @@ class MainWindow:
 
     def _connect_thread(self, ip: str):
         success, msg = self.adb.connect(ip)
-        self.root.after(0, lambda: self._after_connect(success, msg))
+        self._call_on_ui_thread(self._after_connect, success, msg)
 
     def _after_connect(self, success: bool, msg: str):
         self.btn_connect.config(state="normal", text="Подключиться")
@@ -484,13 +508,13 @@ class MainWindow:
     def _scan_packages_thread(self):
         self.installed_packages = Debloater.get_installed_packages(self.adb)
         self.ram_snapshot_before = RAMMonitor.get_snapshot(self.adb)
-        self.root.after(0, self._render_packages)
-        self.root.after(0, self._render_ram_stats)
+        self._call_on_ui_thread(self._render_packages)
+        self._call_on_ui_thread(self._render_ram_stats)
 
     def _refresh_ram_stats(self):
         def thread():
             self.ram_snapshot_before = RAMMonitor.get_snapshot(self.adb)
-            self.root.after(0, self._render_ram_stats)
+            self._call_on_ui_thread(self._render_ram_stats)
         threading.Thread(target=thread, daemon=True).start()
 
     def _render_ram_stats(self):
@@ -620,9 +644,18 @@ class MainWindow:
         self.progress_bar["value"] = 0
         self.txt_log.delete("1.0", "end")
 
-        threading.Thread(target=self._run_optimization_thread, daemon=True).start()
+        options = {
+            "before_screen": self.opt_before_screen.get(),
+            "debloat": self.opt_debloat.get(),
+            "revoke_permissions": self.opt_revoke_perms.get(),
+            "install_launcher": self.opt_install_launcher.get(),
+            "disable_stock": self.opt_disable_stock.get(),
+            "packages": list(self.selected_pkgs),
+            "after_screen": self.opt_after_screen.get(),
+        }
+        threading.Thread(target=self._run_optimization_thread, args=(options,), daemon=True).start()
 
-    def _run_optimization_thread(self):
+    def _run_optimization_thread(self, options):
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         screenshots_dir = os.path.join(os.path.expanduser("~"), "Documents/TV_Cleaner_Suite/tv_screenshots")
         os.makedirs(screenshots_dir, exist_ok=True)
@@ -636,7 +669,7 @@ class MainWindow:
                 self._log(f"📊 Замер RAM «ДО»: Занято {self.ram_snapshot_before.used_mb:.0f} МБ из {self.ram_snapshot_before.total_mb:.0f} МБ ({self.ram_snapshot_before.used_percent:.0f}%)")
 
             # 1. Before Screenshot
-            if self.opt_before_screen.get():
+            if options["before_screen"]:
                 self._log("📸 Создание снимка экрана ТВ «ДО»...")
                 before_path = os.path.join(screenshots_dir, f"screen_BEFORE_{timestamp}.png")
                 ok, res = self.adb.capture_screenshot(before_path)
@@ -645,39 +678,39 @@ class MainWindow:
                     self._log(f"Снимок сохранен: {before_path}")
                 else:
                     self._log(f"Предупреждение: {res}")
-            self.progress_bar["value"] = 20
+            self._call_on_ui_thread(self._set_progress, 20)
 
             # 2. Debloat (Uninstall)
-            if self.opt_debloat.get() and self.selected_pkgs:
-                to_remove = list(self.selected_pkgs)
+            if options["debloat"] and options["packages"]:
+                to_remove = options["packages"]
                 self._log(f"🗑️ Удаление {len(to_remove)} мусорных пакетов...")
 
                 def on_progress(msg, frac):
                     self._log(msg)
-                    self.progress_bar["value"] = 20 + int(frac * 40)
+                    self._call_on_ui_thread(self._set_progress, 20 + int(frac * 40))
 
                 results = Debloater.remove_packages(self.adb, to_remove, on_progress)
                 success_count = sum(1 for v in results.values() if v)
                 self.removed_history = [k for k, v in results.items() if v]
                 self._log(f"Успешно удалено пакетов: {success_count} из {len(to_remove)}")
-            self.progress_bar["value"] = 60
+            self._call_on_ui_thread(self._set_progress, 60)
 
             # 3. Revoke permissions
-            if self.opt_revoke_perms.get():
+            if options["revoke_permissions"]:
                 self._log("🔒 Ограничение фонового доступа к микрофону и геолокации...")
                 Debloater.revoke_telemetry_permissions(self.adb, ["com.google.android.katniss", "com.xiaomi.statistic"])
-            self.progress_bar["value"] = 70
+            self._call_on_ui_thread(self._set_progress, 70)
 
             # 4. Install Minimal Launcher
-            if self.opt_install_launcher.get():
+            if options["install_launcher"]:
                 self._log("🚀 Установка минималистичного Kotlin-лаунчера...")
                 ok, msg = LauncherInstaller.install_and_activate(
                     self.adb,
-                    disable_stock_launchers=self.opt_disable_stock.get(),
+                    disable_stock_launchers=options["disable_stock"],
                     status_callback=self._log
                 )
                 self._log(f"Результат лаунчера: {msg}")
-            self.progress_bar["value"] = 85
+            self._call_on_ui_thread(self._set_progress, 85)
 
             # Brief pause for TV processes to settle
             self._log("⏳ Ожидание стабилизации процессов ТВ...")
@@ -692,17 +725,17 @@ class MainWindow:
                     self._log(f"🎉 Результат RAM: Освобождено +{freed:.0f} МБ памяти! (Было {self.ram_snapshot_before.used_mb:.0f} МБ -> стало {self.ram_snapshot_after.used_mb:.0f} МБ)")
                 else:
                     self._log(f"📊 Текущее использование RAM: {self.ram_snapshot_after.used_mb:.0f} МБ из {self.ram_snapshot_after.total_mb:.0f} МБ")
-            self.progress_bar["value"] = 92
+            self._call_on_ui_thread(self._set_progress, 92)
 
             # 6. After Screenshot
-            if self.opt_after_screen.get():
+            if options["after_screen"]:
                 self._log("📸 Создание снимка экрана ТВ «ПОСЛЕ»...")
                 after_path = os.path.join(screenshots_dir, f"screen_AFTER_{timestamp}.png")
                 ok, res = self.adb.capture_screenshot(after_path)
                 if ok:
                     self.after_screenshot_path = after_path
                     self._log(f"Снимок сохранен: {after_path}")
-            self.progress_bar["value"] = 100
+            self._call_on_ui_thread(self._set_progress, 100)
 
             self._log("🎉 ОПТИМИЗАЦИЯ УСПЕШНО ЗАВЕРШЕНА!")
 
@@ -710,7 +743,10 @@ class MainWindow:
             self._log(f"❌ Критическая ошибка: {str(e)}")
 
         finally:
-            self.root.after(0, self._on_optimization_finished)
+            self._call_on_ui_thread(self._on_optimization_finished)
+
+    def _set_progress(self, value: int):
+        self.progress_bar["value"] = value
 
     def _on_optimization_finished(self):
         self.btn_run_optimize.config(state="normal", text="▶ ЗАПУСТИТЬ ОПТИМИЗАЦИЮ И НАСТРОЙКУ ТВ")
@@ -763,10 +799,14 @@ class MainWindow:
 
         def rollback_thread():
             self._log("↺ Запуск восстановления пакетов...")
-            res = Debloater.restore_packages(self.adb, self.removed_history, self._log)
+            res = Debloater.restore_packages(
+                self.adb,
+                self.removed_history,
+                lambda message, _progress: self._log(message)
+            )
             restored = sum(1 for v in res.values() if v)
             self._log(f"Восстановлено: {restored} из {len(self.removed_history)}")
-            self.root.after(0, lambda: messagebox.showinfo("Готово", f"Восстановлено {restored} приложений."))
+            self._call_on_ui_thread(messagebox.showinfo, "Готово", f"Восстановлено {restored} приложений.")
 
         threading.Thread(target=rollback_thread, daemon=True).start()
 

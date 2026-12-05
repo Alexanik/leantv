@@ -5,19 +5,16 @@ import os
 datas = [('resources/lean_home.apk', 'resources')]
 binaries = []
 
-if sys.platform == "darwin":
-    if os.path.exists('resources/bin/macos/adb'):
-        binaries.append(('resources/bin/macos/adb', 'resources'))
-    elif os.path.exists('resources/adb'):
-        binaries.append(('resources/adb', 'resources'))
-elif sys.platform == "win32":
+adb_name = 'adb.exe' if sys.platform == "win32" else 'adb'
+adb_dir = 'windows' if sys.platform == "win32" else ('macos' if sys.platform == "darwin" else 'linux')
+adb_path = os.path.join('resources', 'bin', adb_dir, adb_name)
+if os.path.exists(adb_path):
+    binaries.append((adb_path, os.path.join('resources', 'bin', adb_dir)))
+
+if sys.platform == "win32":
     if os.path.exists('resources/bin/windows/adb.exe'):
-        binaries.append(('resources/bin/windows/adb.exe', 'resources'))
-        binaries.append(('resources/bin/windows/AdbWinApi.dll', 'resources'))
-        binaries.append(('resources/bin/windows/AdbWinUsbApi.dll', 'resources'))
-else:
-    if os.path.exists('resources/bin/linux/adb'):
-        binaries.append(('resources/bin/linux/adb', 'resources'))
+        binaries.append(('resources/bin/windows/AdbWinApi.dll', 'resources/bin/windows'))
+        binaries.append(('resources/bin/windows/AdbWinUsbApi.dll', 'resources/bin/windows'))
 
 a = Analysis(
     ['main.py'],

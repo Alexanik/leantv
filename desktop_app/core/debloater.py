@@ -93,10 +93,12 @@ class Debloater:
                 results[pkg] = False
                 continue
 
-            # Force stop process first to immediately free RAM
-            adb.shell(f"am force-stop {pkg}")
-            code, out = adb.shell(f"pm uninstall -k --user 0 {pkg}")
-            success = "success" in out.lower()
+            success = False
+            if meta.recommended_action != "DISABLE":
+                # Force stop process first to immediately free RAM
+                adb.shell(f"am force-stop {pkg}")
+                code, out = adb.shell(f"pm uninstall -k --user 0 {pkg}")
+                success = "success" in out.lower()
             if not success:
                 # If uninstall is not allowed, try disabling
                 code_d, out_d = adb.shell(f"pm disable-user --user 0 {pkg}")
@@ -121,6 +123,11 @@ class Debloater:
         for i, pkg in enumerate(packages):
             if progress_callback:
                 progress_callback(f"Отключение: {pkg}...", i / total)
+
+            meta = get_package_info(pkg)
+            if meta.risk_level == "CRITICAL":
+                results[pkg] = False
+                continue
 
             code, out = adb.shell(f"pm disable-user --user 0 {pkg}")
             success = "new state: disabled" in out.lower() or "disabled" in out.lower()
@@ -170,11 +177,8 @@ class Debloater:
 
             # Try restoring user 0 package
             code, out = adb.shell(f"pm install-existing --user 0 {pkg}")
-            success = "installed" in out.lower() or "package" in out.lower()
-            if not success:
-                # Also try enabling if it was disabled
-                code2, out2 = adb.shell(f"pm enable {pkg}")
-                success = "enabled" in out2.lower()
+            code_enable, out_enable = adb.shell(f"pm enable --user 0 {pkg}")
+            success = code_enable == 0 and "new state: enabled" in out_enable.lower()
 
             results[pkg] = success
 
