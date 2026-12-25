@@ -4,6 +4,58 @@ from .adb_client import ADBClient
 from .database import PackageMeta, get_package_info
 
 class Debloater:
+    # Xiaomi packages required for USB drive detection and playback.
+    # Older LeanTV builds removed them as bloatware, which broke USB media on Mi TV.
+    USB_MEDIA_PACKAGES = (
+        "com.xiaomi.mitv.mediaexplorer",
+        "com.mitv.videoplayer",
+        "com.mitv.gallery",
+    )
+
+    @staticmethod
+    def _parse_package_list(output: str) -> Set[str]:
+        return {
+            line.replace("package:", "").strip()
+            for line in output.splitlines()
+            if line.strip().startswith("package:")
+        }
+
+    @classmethod
+    def restore_usb_media_packages(cls, adb: ADBClient) -> List[str]:
+        """Restore Xiaomi USB media components if a previous LeanTV run removed them."""
+        code_all, out_all = adb.shell("pm list packages -u")
+        if code_all != 0:
+            return []
+
+        all_pkgs = cls._parse_package_list(out_all)
+        code_active, out_active = adb.shell("pm list packages --user 0")
+        code_disabled, out_disabled = adb.shell("pm list packages -d")
+        active_pkgs = cls._parse_package_list(out_active) if code_active == 0 else set()
+        disabled_pkgs = cls._parse_package_list(out_disabled) if code_disabled == 0 else set()
+
+        restored: List[str] = []
+        for pkg in cls.USB_MEDIA_PACKAGES:
+            if pkg not in all_pkgs:
+                continue
+            if pkg in active_pkgs and pkg not in disabled_pkgs:
+                continue
+
+            if pkg not in active_pkgs:
+                adb.shell(f"pm install-existing --user 0 {pkg}")
+            adb.shell(f"pm enable --user 0 {pkg}")
+            restored.append(pkg)
+
+        if restored:
+            code_active, out_active = adb.shell("pm list packages --user 0")
+            code_disabled, out_disabled = adb.shell("pm list packages -d")
+            active_pkgs = cls._parse_package_list(out_active) if code_active == 0 else set()
+            disabled_pkgs = cls._parse_package_list(out_disabled) if code_disabled == 0 else set()
+            restored = [
+                pkg for pkg in restored
+                if pkg in active_pkgs and pkg not in disabled_pkgs
+            ]
+        return restored
+
     @staticmethod
     def get_installed_packages(adb: ADBClient) -> List[PackageMeta]:
         # Query active packages using robust fallback chain

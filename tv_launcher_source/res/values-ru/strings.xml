@@ -22,4 +22,9 @@
 
     <string name="input_tuner">ТВ / Антенна</string>
     <string name="error_launch_source">Ошибка запуска источника</string>
+    <string name="input_usb">USB-накопитель</string>
+    <string name="usb_dialog_title">Подключён USB-накопитель</string>
+    <string name="usb_dialog_message">Открыть файлы на USB-накопителе?</string>
+    <string name="usb_open">Открыть</string>
+    <string name="usb_open_error">Не удалось открыть USB-накопитель</string>
 </resources>

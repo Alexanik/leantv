@@ -548,6 +548,9 @@ class TVOptimizerCLI:
             print(f"  {C.YELLOW}{t('pipeline_screen_err')} ({res}){C.RESET}")
 
         # 2. Debloat
+        restored_usb = Debloater.restore_usb_media_packages(self.adb)
+        if restored_usb:
+            print(f"\n  {C.GREEN}{t('usb_components_restored', count=len(restored_usb))}{C.RESET}")
         if packages_to_remove:
             print(f"\n[2/5] {C.BOLD}{t('pipeline_step2', count=len(packages_to_remove))}{C.RESET}")
             removed_list = []

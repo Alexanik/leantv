@@ -63,14 +63,19 @@ public final class R {
     public static final int dialog_hidden_inputs_title=0x7f050007;
     public static final int error_launch_source=0x7f050008;
     public static final int input_tuner=0x7f050009;
-    public static final int section_apps=0x7f05000a;
-    public static final int section_inputs=0x7f05000b;
-    public static final int settings=0x7f05000c;
-    public static final int settings_clock_size=0x7f05000d;
-    public static final int settings_hidden_apps=0x7f05000e;
-    public static final int settings_hidden_inputs=0x7f05000f;
-    public static final int settings_open_error=0x7f050010;
-    public static final int settings_tv=0x7f050011;
+    public static final int input_usb=0x7f05000a;
+    public static final int section_apps=0x7f05000b;
+    public static final int section_inputs=0x7f05000c;
+    public static final int settings=0x7f05000d;
+    public static final int settings_clock_size=0x7f05000e;
+    public static final int settings_hidden_apps=0x7f05000f;
+    public static final int settings_hidden_inputs=0x7f050010;
+    public static final int settings_open_error=0x7f050011;
+    public static final int settings_tv=0x7f050012;
+    public static final int usb_dialog_message=0x7f050013;
+    public static final int usb_dialog_title=0x7f050014;
+    public static final int usb_open=0x7f050015;
+    public static final int usb_open_error=0x7f050016;
   }
   public static final class style {
     public static final int AppTheme=0x7f060000;

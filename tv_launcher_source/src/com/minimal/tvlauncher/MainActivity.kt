@@ -3,6 +3,7 @@ package com.minimal.tvlauncher
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.BroadcastReceiver
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -14,9 +15,14 @@ import android.media.tv.TvContract
 import android.media.tv.TvInputInfo
 import android.media.tv.TvInputManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.os.Environment
 import android.os.Handler
 import android.os.Looper
+import android.os.storage.StorageManager
+import android.os.storage.StorageVolume
+import android.provider.DocumentsContract
 import android.provider.Settings
 import android.util.TypedValue
 import android.view.KeyEvent
@@ -28,6 +34,7 @@ import android.widget.LinearLayout
 import android.widget.TextClock
 import android.widget.TextView
 import android.widget.Toast
+import java.io.File
 
 class MainActivity : Activity() {
 
@@ -38,9 +45,15 @@ class MainActivity : Activity() {
         private const val KEY_INPUTS_ORDER = "inputs_order"
         private const val KEY_HIDDEN_INPUTS = "hidden_inputs"
         private const val KEY_CLOCK_SIZE_MODE = "clock_size_mode"
+        private const val KEY_PROMPTED_USB = "prompted_usb_volumes"
 
         private const val TAG_TYPE_APP = "app:"
         private const val TAG_TYPE_INPUT = "input:"
+        private const val TAG_TYPE_USB = "usb:"
+
+        private const val EXTERNAL_STORAGE_PROVIDER = "com.android.externalstorage.documents"
+        private const val XIAOMI_MEDIA_EXPLORER_PKG = "com.xiaomi.mitv.mediaexplorer"
+        private const val XIAOMI_USB_ACTIVITY = "com.xiaomi.mitv.mediaexplorer.NewScraperMainEntryActivity"
     }
 
     data class InputDef(
@@ -71,6 +84,38 @@ class MainActivity : Activity() {
     private val packageReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             runOnUiThread { loadInstalledApps() }
+        }
+    }
+
+    private var usbReceiverRegistered = false
+    private val usbMediaReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            val action = intent?.action ?: return
+            val path = intent.data?.path
+            when (action) {
+                Intent.ACTION_MEDIA_MOUNTED -> {
+                    if (!path.isNullOrBlank() && isUsbStoragePath(path)) {
+                        runOnUiThread {
+                            if (!isMoveMode) loadInputs()
+                            maybeShowUsbPrompt(path, File(path).name)
+                        }
+                    }
+                }
+                Intent.ACTION_MEDIA_UNMOUNTED,
+                Intent.ACTION_MEDIA_EJECT,
+                Intent.ACTION_MEDIA_REMOVED,
+                Intent.ACTION_MEDIA_BAD_REMOVAL -> {
+                    val key = if (!path.isNullOrBlank() && isUsbStoragePath(path)) {
+                        File(path).name
+                    } else {
+                        null
+                    }
+                    clearPromptedUsb(key)
+                    runOnUiThread {
+                        if (!isMoveMode) loadInputs()
+                    }
+                }
+            }
         }
     }
 
@@ -183,10 +228,17 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        registerUsbReceiver()
         if (!isMoveMode) {
             loadInputs()
             loadInstalledApps()
         }
+        checkUsbVolumesOnResume()
+    }
+
+    override fun onPause() {
+        unregisterUsbReceiver()
+        super.onPause()
     }
 
     override fun onDestroy() {
@@ -201,6 +253,7 @@ class MainActivity : Activity() {
         } catch (e: Exception) {
             // Ignore
         }
+        unregisterUsbReceiver()
         dpadHandler.removeCallbacksAndMessages(null)
     }
 
@@ -320,7 +373,243 @@ class MainActivity : Activity() {
             // In case of reflection/security restrictions on rare OEM builds
         }
 
+        // 3. Mounted USB drives (shown as a source card so they can be opened later too)
+        list.addAll(discoverUsbDrives())
+
         return list
+    }
+
+    // =========================================================================
+    // USB Storage Support (fallback when stock Xiaomi/USB launcher UI is disabled)
+    // =========================================================================
+
+    private fun isUsbStoragePath(path: String): Boolean {
+        if (path.isEmpty()) return false
+        if (path == "/storage/emulated" || path.startsWith("/storage/emulated/")) return false
+        if (path == "/storage/self" || path.startsWith("/storage/self/")) return false
+        return path.startsWith("/storage/") || path.startsWith("/mnt/media_rw/")
+    }
+
+    private fun getVolumePath(volume: StorageVolume): String? {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            try {
+                volume.directory?.absolutePath?.let { return it }
+            } catch (_: Exception) {}
+        }
+        try {
+            val method = StorageVolume::class.java.getMethod("getPath")
+            val path = method.invoke(volume) as? String
+            if (!path.isNullOrBlank()) return path
+        } catch (_: Exception) {}
+        try {
+            val method = StorageVolume::class.java.getMethod("getPathFile")
+            val file = method.invoke(volume) as? File
+            if (file != null) return file.absolutePath
+        } catch (_: Exception) {}
+        val uuid = try { volume.uuid } catch (_: Exception) { null }
+        return if (!uuid.isNullOrBlank()) "/storage/$uuid" else null
+    }
+
+    private fun discoverUsbDrives(): List<InputDef> {
+        val drives = mutableListOf<InputDef>()
+        try {
+            val storageManager = getSystemService(Context.STORAGE_SERVICE) as? StorageManager ?: return drives
+            for (volume in storageManager.storageVolumes) {
+                try {
+                    if (!volume.isRemovable) continue
+                    val state = volume.state
+                    if (state != Environment.MEDIA_MOUNTED &&
+                        state != Environment.MEDIA_MOUNTED_READ_ONLY) continue
+                    val path = getVolumePath(volume) ?: continue
+                    if (!isUsbStoragePath(path)) continue
+
+                    val uuid = try { volume.uuid } catch (_: Exception) { null }
+                    val key = if (!uuid.isNullOrBlank()) uuid else File(path).name
+                    val label = try { volume.getDescription(this) } catch (_: Exception) { null }
+                    val title = when {
+                        label.isNullOrBlank() -> getString(R.string.input_usb)
+                        label.contains("USB", ignoreCase = true) -> label
+                        else -> "${getString(R.string.input_usb)}: $label"
+                    }
+                    drives.add(InputDef(TAG_TYPE_USB + key, title, R.drawable.ic_inputs, path, isAction = true))
+                } catch (_: Exception) {}
+            }
+        } catch (_: Exception) {}
+        return drives
+    }
+
+    private fun registerUsbReceiver() {
+        if (usbReceiverRegistered) return
+        try {
+            val filter = IntentFilter().apply {
+                addAction(Intent.ACTION_MEDIA_MOUNTED)
+                addAction(Intent.ACTION_MEDIA_UNMOUNTED)
+                addAction(Intent.ACTION_MEDIA_EJECT)
+                addAction(Intent.ACTION_MEDIA_REMOVED)
+                addAction(Intent.ACTION_MEDIA_BAD_REMOVAL)
+                addDataScheme("file")
+            }
+            if (Build.VERSION.SDK_INT >= 33) {
+                registerReceiver(usbMediaReceiver, filter, Context.RECEIVER_EXPORTED)
+            } else {
+                registerReceiver(usbMediaReceiver, filter)
+            }
+            usbReceiverRegistered = true
+        } catch (_: Exception) {}
+    }
+
+    private fun unregisterUsbReceiver() {
+        if (!usbReceiverRegistered) return
+        try {
+            unregisterReceiver(usbMediaReceiver)
+        } catch (_: Exception) {}
+        usbReceiverRegistered = false
+    }
+
+    private fun getPromptedUsbKeys(): MutableSet<String> {
+        val stored = prefs.getStringSet(KEY_PROMPTED_USB, emptySet()) ?: emptySet()
+        return stored.toMutableSet()
+    }
+
+    private fun markUsbPrompted(key: String) {
+        val keys = getPromptedUsbKeys()
+        if (keys.add(key)) {
+            prefs.edit().putStringSet(KEY_PROMPTED_USB, keys).apply()
+        }
+    }
+
+    private fun clearPromptedUsb(key: String?) {
+        if (key.isNullOrBlank()) {
+            if (getPromptedUsbKeys().isNotEmpty()) {
+                prefs.edit().remove(KEY_PROMPTED_USB).apply()
+            }
+            return
+        }
+        val keys = getPromptedUsbKeys()
+        if (keys.remove(key)) {
+            prefs.edit().putStringSet(KEY_PROMPTED_USB, keys).apply()
+        }
+    }
+
+    private fun hasXiaomiUsbBrowser(): Boolean {
+        return try {
+            val appInfo = packageManager.getApplicationInfo(XIAOMI_MEDIA_EXPLORER_PKG, 0)
+            appInfo.enabled
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private fun maybeShowUsbPrompt(path: String, key: String) {
+        if (isFinishing || isDestroyed) return
+        if (key.isBlank() || key in getPromptedUsbKeys()) return
+        markUsbPrompted(key)
+        // Stock Xiaomi Media Explorer shows its own USB menu when present.
+        if (hasXiaomiUsbBrowser()) return
+        showUsbPrompt(path)
+    }
+
+    private fun checkUsbVolumesOnResume() {
+        val drives = discoverUsbDrives()
+        for (drive in drives) {
+            val key = drive.id.removePrefix(TAG_TYPE_USB)
+            if (key !in getPromptedUsbKeys()) {
+                maybeShowUsbPrompt(drive.uriOrAction, key)
+                break
+            }
+        }
+    }
+
+    private fun showUsbPrompt(path: String) {
+        if (isFinishing || isDestroyed) return
+        AlertDialog.Builder(this, AlertDialog.THEME_DEVICE_DEFAULT_DARK)
+            .setTitle(getString(R.string.usb_dialog_title))
+            .setMessage(getString(R.string.usb_dialog_message))
+            .setPositiveButton(getString(R.string.usb_open)) { _, _ -> openUsbStorage(path) }
+            .setNegativeButton(getString(R.string.btn_cancel), null)
+            .show()
+    }
+
+    private fun openUsbStorage(path: String?) {
+        // 1. Xiaomi Media Explorer's USB entry (Devices / USB page)
+        try {
+            val intent = Intent().apply {
+                component = ComponentName(XIAOMI_MEDIA_EXPLORER_PKG, XIAOMI_USB_ACTIVITY)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            startActivity(intent)
+            return
+        } catch (_: Exception) {}
+
+        // 2. Regular launch intent of the stock Xiaomi media browser
+        if (launchPackage(XIAOMI_MEDIA_EXPLORER_PKG)) return
+
+        // 3. Open the mounted volume folder through the system ExternalStorage provider
+        val volumeId = path?.let { File(it).name }?.takeIf { it.isNotBlank() }
+        if (volumeId != null) {
+            val docUri = DocumentsContract.buildDocumentUri(
+                EXTERNAL_STORAGE_PROVIDER,
+                "$volumeId:"
+            )
+            try {
+                val intent = Intent(Intent.ACTION_VIEW).apply {
+                    setDataAndType(docUri, DocumentsContract.Document.MIME_TYPE_DIR)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                startActivity(intent)
+                return
+            } catch (_: Exception) {}
+
+            for (pkg in listOf("com.android.documentsui", "com.google.android.documentsui")) {
+                try {
+                    val intent = Intent(Intent.ACTION_VIEW).apply {
+                        setDataAndType(docUri, DocumentsContract.Document.MIME_TYPE_DIR)
+                        setPackage(pkg)
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+                    startActivity(intent)
+                    return
+                } catch (_: Exception) {}
+            }
+        }
+
+        // 4. Known OEM file managers
+        for (pkg in listOf(
+            "com.android.documentsui",
+            "com.google.android.documentsui",
+            "com.android.fileexplorer",
+            "com.mediatek.filemanager"
+        )) {
+            if (launchPackage(pkg)) return
+        }
+
+        // 5. Fallback to system storage settings
+        try {
+            startActivity(
+                Intent(Settings.ACTION_INTERNAL_STORAGE_SETTINGS)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+            return
+        } catch (_: Exception) {}
+        try {
+            startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (_: Exception) {
+            Toast.makeText(this, getString(R.string.usb_open_error), Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun launchPackage(pkg: String): Boolean {
+        return try {
+            val pm = packageManager
+            val intent = pm.getLeanbackLaunchIntentForPackage(pkg)
+                ?: pm.getLaunchIntentForPackage(pkg)
+                ?: return false
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            startActivity(intent)
+            true
+        } catch (_: Exception) {
+            false
+        }
     }
 
     private fun getSavedInputsOrder(availableIds: List<String>): List<String> {
@@ -413,7 +702,11 @@ class MainActivity : Activity() {
     }
 
     private fun launchInput(input: InputDef) {
-        launchPassthroughUri(input.uriOrAction)
+        if (input.id.startsWith(TAG_TYPE_USB)) {
+            openUsbStorage(input.uriOrAction)
+        } else {
+            launchPassthroughUri(input.uriOrAction)
+        }
     }
 
     private fun launchPassthroughUri(uriString: String) {

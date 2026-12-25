@@ -22,4 +22,9 @@
 
     <string name="input_tuner">TV / Antenna</string>
     <string name="error_launch_source">Error launching source</string>
+    <string name="input_usb">USB drive</string>
+    <string name="usb_dialog_title">USB drive connected</string>
+    <string name="usb_dialog_message">Open the files on this USB drive?</string>
+    <string name="usb_open">Open</string>
+    <string name="usb_open_error">Failed to open USB drive</string>
 </resources>

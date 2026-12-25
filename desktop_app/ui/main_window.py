@@ -680,6 +680,12 @@ class MainWindow:
                     self._log(f"Предупреждение: {res}")
             self._call_on_ui_thread(self._set_progress, 20)
 
+            # Restore Xiaomi USB media stack if removed by an older LeanTV build
+            if options["debloat"]:
+                restored_usb = Debloater.restore_usb_media_packages(self.adb)
+                if restored_usb:
+                    self._log(f"🔌 Восстановлены системные USB-компоненты Xiaomi: {', '.join(restored_usb)}")
+
             # 2. Debloat (Uninstall)
             if options["debloat"] and options["packages"]:
                 to_remove = options["packages"]
